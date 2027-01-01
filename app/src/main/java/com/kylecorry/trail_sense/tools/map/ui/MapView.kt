@@ -1,0 +1,620 @@
+package com.kylecorry.trail_sense.tools.map.ui
+
+import android.content.Context
+import android.graphics.Matrix
+import android.graphics.Path
+import android.util.AttributeSet
+import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.widget.OverScroller
+import com.kylecorry.andromeda.canvas.CanvasView
+import com.kylecorry.andromeda.core.units.PixelCoordinate
+import com.kylecorry.andromeda.geojson.GeoJsonFeature
+import com.kylecorry.sol.math.Vector2
+import com.kylecorry.sol.math.geometry.Rectangle
+import com.kylecorry.sol.math.optimization.Optimization
+import com.kylecorry.sol.math.trigonometry.Trigonometry.cosDegrees
+import com.kylecorry.sol.math.trigonometry.Trigonometry.deltaAngle
+import com.kylecorry.sol.math.trigonometry.Trigonometry.sinDegrees
+import com.kylecorry.sol.science.geography.projections.IMapProjection
+import com.kylecorry.sol.science.geography.projections.MercatorProjection
+import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.sol.units.Bearing
+import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.sol.units.Distance
+import com.kylecorry.trail_sense.shared.map_layers.MapViewLayerManager
+import com.kylecorry.trail_sense.shared.map_layers.tiles.TileMath
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapView
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getBounds
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.toCoordinate
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.toPixel
+import kotlin.math.absoluteValue
+import kotlin.math.max
+import kotlin.math.min
+
+
+class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(context, attrs),
+    IMapView {
+    override var isWidget: Boolean = false
+    var isInteractive = true
+    var isPanEnabled = true
+    var isZoomEnabled = true
+    var isFlingEnabled = true
+    var useDensityPixelsForZoom = true
+        set(value) {
+            if (field != value) clearProjection()
+            field = value
+            invalidate()
+        }
+    override val isHighDetailMode: Boolean
+        get() = !useDensityPixelsForZoom
+    var clipPath: Path? = null
+    var backgroundColorOverride: Int? = null
+    private val density = context.resources.displayMetrics.density
+    private val scroller = OverScroller(context)
+    private var lastFlingX = 0
+    private var lastFlingY = 0
+
+    private val lookupMatrix = Matrix()
+
+    override val layerManager = MapViewLayerManager {
+        postInvalidateOnAnimation()
+    }
+    private var currentProjection: IMapViewProjection? = null
+    private var currentBounds: CoordinateBounds? = null
+
+    private fun clearProjection() {
+        currentProjection = null
+        currentBounds = null
+    }
+
+    private var onLongPressCallback: ((Coordinate) -> Unit)? = null
+    private var onSingleTapCallback: ((Coordinate) -> Unit)? = null
+    private var pendingScaleChangeCallback = false
+    private var onScaleChange: ((resolutionPixels: Float) -> Unit)? = null
+    private var onCenterChange: ((center: Coordinate) -> Unit)? = null
+
+    override var userLocation: Coordinate = Coordinate.zero
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    override var userLocationAccuracy: Distance? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    override var userAzimuth: Bearing = Bearing.from(0f)
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    init {
+        runEveryCycle = false
+    }
+
+    fun setOnLongPressListener(callback: ((Coordinate) -> Unit)?) {
+        onLongPressCallback = callback
+    }
+
+    fun setOnSingleTapListener(callback: ((Coordinate) -> Unit)?) {
+        onSingleTapCallback = callback
+    }
+
+    override val topInset: Int
+        get() = paddingTop
+
+    override val mapBounds: CoordinateBounds
+        get() = currentBounds ?: run {
+            var rotated = Rectangle(
+                0f,
+                height.toFloat(),
+                width.toFloat(),
+                0f,
+            )
+
+            if (mapAzimuth != 0f) {
+                rotated = rotated.rotate(45f)
+            }
+
+            val corners = listOf(
+                PixelCoordinate(rotated.left, rotated.bottom),
+                PixelCoordinate(rotated.right, rotated.bottom),
+                PixelCoordinate(rotated.left, rotated.top),
+                PixelCoordinate(rotated.right, rotated.top)
+            )
+            val bounds = mapProjection.getBounds(PixelCoordinate(width / 2f, height / 2f), corners)
+            bounds.copy(
+                north = bounds.north.coerceIn(-85.0, 85.0),
+                south = bounds.south.coerceIn(-85.0, 85.0)
+            )
+        }.also { currentBounds = it }
+
+    override var resolution: Float
+        get() = resolutionPixels * density
+        set(value) {
+            resolutionPixels = value / density
+        }
+
+    override val zoom: Float
+        get() = TileMath.getZoomLevel(
+            mapCenter,
+            if (useDensityPixelsForZoom) resolution else resolutionPixels
+        )
+
+    override var resolutionPixels: Float
+        get() {
+            return (1f / scale) * latitudeScaleFactor(mapCenter.latitude)
+        }
+        set(value) {
+            zoomTo(getScale(value / latitudeScaleFactor(mapCenter.latitude)))
+        }
+
+    private val equatorialResolutionPixels: Float
+        get() = 1f / scale
+
+    override val layerScale: Float
+        get() = min(1f, max(scale, 0.9f))
+
+    override var mapCenter: Coordinate = Coordinate.zero
+        set(value) {
+            val center = constrainToBounds(value)
+            if (field != center) clearProjection()
+            field = center
+            onCenterChange?.invoke(field)
+            invalidate()
+        }
+
+    override var mapAzimuth: Float = 0f
+        set(value) {
+            if ((field == 0f) != (value == 0f)) currentBounds = null
+            field = value
+            invalidate()
+        }
+    override val mapRotation: Float = 0f
+
+    var scale = 1f
+        private set(value) {
+            if (field != value) clearProjection()
+            field = value
+            isScaleExplicitlySet = true
+            onScaleChange?.invoke(resolutionPixels)
+            invalidate()
+        }
+    private var isScaleExplicitlySet = false
+    var minScale = 0.0001f
+        set(value) {
+            field = value
+            if (scale < minScale) {
+                zoomTo(minScale)
+            }
+            invalidate()
+        }
+
+    var constraintBounds: CoordinateBounds = CoordinateBounds(85.0, 180.0, -85.0, -180.0)
+        set(value) {
+            field = value
+            if (!field.contains(mapCenter)) {
+                mapCenter = field.center
+            }
+            invalidate()
+        }
+
+    var projection: IMapProjection = MercatorProjection()
+        set(value) {
+            if (field != value) clearProjection()
+            field = value
+            layerManager.invalidate()
+            invalidate()
+        }
+
+    var metersPerProjectedUnit: Double = TileMath.WEB_MERCATOR_RADIUS
+        set(value) {
+            if (field != value) clearProjection()
+            field = value
+            layerManager.invalidate()
+            invalidate()
+        }
+
+    var latitudeScaleFactor: (Double) -> Float = { MercatorProjection.getScaleForLatitude(it) }
+        set(value) {
+            if (field != value) clearProjection()
+            field = value
+            layerManager.invalidate()
+            invalidate()
+        }
+
+
+    private val maxScale: Float
+        get() = max(2 * minScale, getScale(MIN_RESOLUTION_PIXELS))
+
+    private var isScaling = false
+
+    private var fitToViewBounds: CoordinateBounds? = null
+    private var fitToViewPadding: Float = 1f
+
+    override val mapProjection: IMapViewProjection
+        get() = currentProjection ?: run {
+            val mapCenter = mapCenter
+            val center = this.projection.toPixels(mapCenter)
+            val projection = projection
+            val equatorialResolutionPixels = equatorialResolutionPixels
+            val metersPerProjectedUnit = metersPerProjectedUnit
+            val groundResolutionPixels =
+                equatorialResolutionPixels * latitudeScaleFactor(mapCenter.latitude)
+            val width = width
+            val height = height
+            val zoom = zoom
+            val resolution = resolution
+
+            object : IMapProjection, IMapViewProjection {
+                override fun toPixels(
+                    latitude: Double,
+                    longitude: Double
+                ): PixelCoordinate {
+
+
+                    val projected = projection.toPixels(
+                        latitude, mapCenter.longitude + deltaAngle(
+                            mapCenter.longitude.toFloat(),
+                            longitude.toFloat()
+                        )
+                    )
+
+                    val x =
+                        (projected.x - center.x) * (metersPerProjectedUnit / equatorialResolutionPixels)
+                    val y =
+                        (center.y - projected.y) * (metersPerProjectedUnit / equatorialResolutionPixels)
+
+                    return PixelCoordinate(
+                        x.toFloat() + width / 2f,
+                        y.toFloat() + height / 2f
+                    )
+                }
+
+                override fun toCoordinate(pixel: Vector2): Coordinate {
+                    val x =
+                        (pixel.x - width / 2f) * equatorialResolutionPixels / metersPerProjectedUnit
+                    val y =
+                        (height / 2f - pixel.y) * equatorialResolutionPixels / metersPerProjectedUnit
+
+                    val projected = Vector2(
+                        center.x + x.toFloat(),
+                        center.y + y.toFloat()
+                    )
+                    return projection.toCoordinate(projected)
+                }
+
+                override fun toPixels(location: Coordinate): PixelCoordinate {
+                    return toPixels(location.latitude, location.longitude)
+                }
+
+                override val resolutionPixels: Float = groundResolutionPixels
+                override val resolution: Float = resolution
+                override val zoom: Float = zoom
+                override val center: Coordinate = mapCenter
+            }
+        }.also { currentProjection = it }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        clearProjection()
+        layerManager.invalidate()
+    }
+
+    override fun setup() {
+        if (!isScaleExplicitlySet) {
+            recenter()
+        }
+    }
+
+    override fun draw() {
+        if (scroller.computeScrollOffset()) {
+            val dx = lastFlingX - scroller.currX
+            val dy = lastFlingY - scroller.currY
+            lastFlingX = scroller.currX
+            lastFlingY = scroller.currY
+            translatePixels(dx.toFloat(), dy.toFloat())
+            invalidate()
+        }
+
+        clear()
+        push()
+        clipPath?.let { clip(it) }
+        backgroundColorOverride?.let { drawer.background(it) }
+
+        zoomTo(clampScale(scale))
+
+        if (pendingScaleChangeCallback) {
+            pendingScaleChangeCallback = false
+            onScaleChange?.invoke(resolutionPixels)
+        }
+
+        drawRotatedLayers()
+        pop()
+        layerManager.drawOverlay(context, this, this)
+
+        if (isLayerDragging && layerManager.isMagnifierVisible) {
+            magnifier.draw(this, layerTouch, ::drawRotatedLayers)
+        }
+    }
+
+    private fun drawRotatedLayers() {
+        push()
+        drawer.rotate(-mapAzimuth)
+        layerManager.draw(context, this, this)
+        pop()
+    }
+
+    private fun getScale(resolutionPixels: Float): Float {
+        return 1f / resolutionPixels
+    }
+
+    fun recenter() {
+        val fitToViewBounds = fitToViewBounds
+        if (fitToViewBounds == null) {
+            scale = 1f
+        } else {
+            fitIntoView(fitToViewBounds, fitToViewPadding)
+        }
+        invalidate()
+    }
+
+    fun fitIntoView(bounds: CoordinateBounds, paddingFactor: Float = 1.25f) {
+        if (width == 0 || height == 0) {
+            return
+        }
+        fitToViewBounds = bounds
+        fitToViewPadding = paddingFactor
+
+        if (bounds == CoordinateBounds.world) {
+            mapCenter = bounds.center
+            zoomTo(minScale)
+            invalidate()
+            return
+        }
+
+        Optimization.newtonRaphsonIteration(scale, 0.001f, 10) {
+            mapCenter = bounds.center
+            val corners = listOf(
+                bounds.northEast,
+                bounds.southEast,
+                bounds.northWest,
+                bounds.southWest
+            ).map { toPixel(constrainToBounds(it)) }
+            val boxWidth = (corners.maxOf { it.x } - corners.minOf { it.x }).absoluteValue * paddingFactor
+            val boxHeight = (corners.maxOf { it.y } - corners.minOf { it.y }).absoluteValue * paddingFactor
+
+            if (boxWidth == 0f || boxHeight == 0f) {
+                return@newtonRaphsonIteration 0f
+            }
+
+            val scaleX = width / boxWidth
+            val scaleY = height / boxHeight
+            val newScale = min(scaleX, scaleY)
+            zoom(newScale)
+            newScale
+        }
+        invalidate()
+    }
+
+    private fun zoomTo(newScale: Float) {
+        if (newScale == scale) {
+            return
+        }
+        zoom(newScale / scale)
+    }
+
+    fun zoom(factor: Float) {
+        scale = clampScale(scale * factor)
+        invalidate()
+    }
+
+    private fun clampScale(scale: Float): Float {
+        return scale.coerceIn(minScale, maxScale)
+    }
+
+    private fun rotateByAzimuth(x: Float, y: Float): Vector2 {
+        val angle = mapAzimuth
+        return Vector2(
+            x * cosDegrees(angle) - y * sinDegrees(angle),
+            x * sinDegrees(angle) + y * cosDegrees(angle)
+        )
+    }
+
+    private fun translatePixels(distanceX: Float, distanceY: Float) {
+        val newPoint = PixelCoordinate(width / 2f + distanceX, height / 2f + distanceY)
+        mapCenter = toCoordinate(newPoint)
+    }
+
+    private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
+
+        override fun onScroll(
+            e1: MotionEvent?,
+            e2: MotionEvent,
+            distanceX: Float,
+            distanceY: Float
+        ): Boolean {
+            if (isPanEnabled && !isLayerDragging) {
+                val delta = rotateByAzimuth(distanceX, distanceY)
+                translatePixels(delta.x, delta.y)
+            }
+            return true
+        }
+
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            zoomWithFocus(2f, PixelCoordinate(e.x, e.y))
+            return super.onDoubleTap(e)
+        }
+
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            val pixel = unrotated(PixelCoordinate(e.x, e.y))
+            layerManager.onClick(this@MapView, this@MapView, pixel)
+            onSingleTapCallback?.invoke(toCoordinate(pixel))
+            return super.onSingleTapConfirmed(e)
+        }
+
+        override fun onFling(
+            e1: MotionEvent?,
+            e2: MotionEvent,
+            velocityX: Float,
+            velocityY: Float
+        ): Boolean {
+            if (isPanEnabled && isFlingEnabled && !isLayerDragging) {
+                val velocity = rotateByAzimuth(velocityX, velocityY)
+                val startX = FLING_MULTIPLIER / 2
+                val startY = FLING_MULTIPLIER / 2
+                lastFlingX = startX
+                lastFlingY = startY
+                scroller.fling(
+                    startX, startY,
+                    (velocity.x * FLING_VELOCITY_SCALE).toInt(), (velocity.y * FLING_VELOCITY_SCALE).toInt(),
+                    0, FLING_MULTIPLIER,
+                    0, FLING_MULTIPLIER
+                )
+                invalidate()
+            }
+            return true
+        }
+
+        override fun onLongPress(e: MotionEvent) {
+            super.onLongPress(e)
+
+            if (isScaling) return
+
+            val pixel = unrotated(PixelCoordinate(e.x, e.y))
+            if (layerManager.onLongPress(this@MapView, this@MapView, pixel)) {
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                return
+            }
+            val location = toCoordinate(pixel)
+            onLongPressCallback?.invoke(location)
+        }
+    }
+
+    private val scaleListener = object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+            isScaling = true
+            return super.onScaleBegin(detector)
+        }
+
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            zoomWithFocus(detector.scaleFactor, PixelCoordinate(detector.focusX, detector.focusY))
+            return true
+        }
+
+        override fun onScaleEnd(detector: ScaleGestureDetector) {
+            isScaling = false
+            super.onScaleEnd(detector)
+        }
+    }
+
+    private fun zoomWithFocus(scaleFactor: Float, focus: PixelCoordinate) {
+        if (!isZoomEnabled) return
+
+        val unrotatedFocus = unrotated(focus)
+        val focusCoordinate = toCoordinate(unrotatedFocus)
+
+        zoom(scaleFactor)
+
+        if (isPanEnabled) {
+            val newFocusPixel = toPixel(focusCoordinate)
+            val dx = unrotatedFocus.x - newFocusPixel.x
+            val dy = unrotatedFocus.y - newFocusPixel.y
+            translatePixels(-dx, -dy)
+        }
+    }
+
+    private val gestureDetector = GestureDetector(context, gestureListener)
+    private val scaleDetector = ScaleGestureDetector(context, scaleListener)
+
+    private val magnifier = MapMagnifier()
+    private var isLayerDragging = false
+    private var layerTouch = PixelCoordinate(0f, 0f)
+
+    private fun handleLayerDrag(event: MotionEvent): Boolean {
+        layerTouch = PixelCoordinate(event.x, event.y)
+        val pixel = unrotated(layerTouch)
+        val wasDragging = isLayerDragging
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> isLayerDragging = layerManager.onDragStart(this, this, pixel)
+
+            MotionEvent.ACTION_MOVE -> if (isLayerDragging) {
+                layerManager.onDrag(this, this, pixel)
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (isLayerDragging) {
+                isLayerDragging = false
+                layerManager.onDragEnd(this, this, pixel)
+            }
+        }
+
+        val isLayerTouch = wasDragging || isLayerDragging
+        if (isLayerTouch) {
+            invalidate()
+        }
+        return isLayerTouch
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (isInteractive) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                scroller.forceFinished(true)
+            }
+            val isLayerTouch = handleLayerDrag(event)
+            if (!isLayerTouch) {
+                scaleDetector.onTouchEvent(event)
+            }
+            gestureDetector.onTouchEvent(event)
+        }
+        return true
+    }
+
+    private fun unrotated(pixel: PixelCoordinate): PixelCoordinate {
+        val point = floatArrayOf(pixel.x, pixel.y)
+        synchronized(lookupMatrix) {
+            lookupMatrix.setRotate(mapAzimuth, width / 2f, height / 2f)
+            lookupMatrix.mapPoints(point)
+        }
+        return PixelCoordinate(point[0], point[1])
+    }
+
+    fun setOnScaleChangeListener(
+        invokeOnNextRender: Boolean = false,
+        callback: ((resolutionPixels: Float) -> Unit)?
+    ) {
+        pendingScaleChangeCallback = invokeOnNextRender
+        onScaleChange = callback
+    }
+
+    fun setOnCenterChangeListener(callback: ((center: Coordinate) -> Unit)?) {
+        onCenterChange = callback
+    }
+
+    override fun setOnGeoJsonFeatureClickListener(listener: ((GeoJsonFeature) -> Unit)?) {
+        layerManager.setOnGeoJsonFeatureClickListener(listener)
+    }
+
+    private fun constrainToBounds(location: Coordinate): Coordinate {
+        return Coordinate(
+            location.latitude.coerceIn(constraintBounds.south, constraintBounds.north),
+            Coordinate.toLongitude(location.longitude).coerceIn(
+                min(constraintBounds.west, constraintBounds.east),
+                max(constraintBounds.west, constraintBounds.east)
+            )
+        )
+    }
+
+    companion object {
+        private const val FLING_MULTIPLIER = 1000000
+        private const val FLING_VELOCITY_SCALE = 0.6f
+        private const val MIN_RESOLUTION_PIXELS = 0.1f
+    }
+}

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.kylecorry.trail_sense.shared.views.Toolbar
+        android:id="@+id/navigation_picker_title"
+        android:layout_marginTop="-24dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:showSubtitle="false"
+        app:title="@string/navigate" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/navigation_picker_beacons"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:paddingVertical="12dp"
+            android:layout_weight="1"
+            android:paddingHorizontal="4dp"
+            android:text="@string/beacons"
+            app:icon="@drawable/ic_location"
+            app:iconGravity="textTop"
+            app:iconPadding="4dp"
+            app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/navigation_picker_paths"
+            android:layout_marginStart="8dp"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:paddingVertical="12dp"
+            android:layout_weight="1"
+            android:paddingHorizontal="4dp"
+            android:text="@string/paths"
+            app:icon="@drawable/ic_tool_backtrack"
+            app:iconGravity="textTop"
+            app:iconPadding="4dp"
+            app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/navigation_picker_bearing"
+            android:layout_marginStart="8dp"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:paddingVertical="12dp"
+            android:layout_weight="1"
+            android:paddingHorizontal="4dp"
+            android:text="@string/bearing"
+            app:icon="@drawable/ic_compass_icon"
+            app:iconGravity="textTop"
+            app:iconPadding="4dp"
+            app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navigation_picker_backtrack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/navigation_picker_backtrack_background"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tool_backtrack"
+                app:tint="?android:attr/textColorPrimary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/backtrack"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
+
+                <TextView
+                    android:id="@+id/navigation_picker_backtrack_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    tools:text="@string/off" />
+
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navigation_picker_backtrack_toggle"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:iconGravity="textStart"
+                app:iconSize="18dp"
+                tools:icon="@drawable/ic_baseline_play_arrow_24"
+                tools:text="@string/start" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/navigation_picker_retrace_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:visibility="gone"
+            tools:text="0.5 mi to start"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/navigation_picker_retrace"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="10dp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_undo"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            tools:text="@string/retrace_your_steps"
+            tools:visibility="visible" />
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="16dp"
+        android:text="@string/nearby"
+        android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="160dp">
+
+        <com.kylecorry.andromeda.views.list.AndromedaListView
+            android:id="@+id/navigation_picker_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/navigation_picker_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/nothing_nearby"
+            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+    </FrameLayout>
+
+</LinearLayout>

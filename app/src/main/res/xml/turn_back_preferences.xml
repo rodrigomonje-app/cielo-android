@@ -1,0 +1,18 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
+        app:title="@string/tool_turn_back">
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_turn_back_alert_mode_holder"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/turn_back_alerts" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

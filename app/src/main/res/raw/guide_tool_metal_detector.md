@@ -1,0 +1,36 @@
+Use the Metal Detector tool to find magnetic metals, such as iron. It is useful for finding dropped keys or knives. It can't detect coins or jewelry.
+
+## Calibrate the detector
+Calibration improves the accuracy of the readings. The detector calibrates automatically when it starts. To calibrate it again, do the following:
+
+1. Hold your phone 2-3 inches (5-8 cm) above the ground with the screen facing up.
+2. Tap **Calibrate**.
+
+Recalibrate occasionally to keep the readings accurate.
+
+## Detect metal
+To detect metal, do the following:
+
+1. Calibrate the detector.
+2. Hold your phone 2-3 inches (5-8 cm) above the area you want to scan with the screen facing up.
+3. Move your phone slowly, keeping the distance and orientation consistent.
+
+When the detector finds metal, the phone vibrates and shows a detection indicator next to the reading. To turn the vibration on or off, tap the vibration icon in the top-left corner.
+
+## Read the screen
+The screen shows the following:
+
+- **Graph**: Shows the magnetic field strength over time. Metal causes spikes up or down. The shaded area between the dashed lines is the normal range, and the line turns orange when it leaves that area. If spikes occur that don't trigger the detector, lower the threshold to increase sensitivity.
+- **Readings**: The field strength in microteslas (µT), shown at the top of the screen.
+- **Badge**: Shows the compass (magnetometer) accuracy. Tap it to see calibration and accuracy tips.
+
+## Adjust the sensitivity
+To adjust the sensitivity, drag the on-screen threshold slider. Lower threshold values increase sensitivity, and higher values decrease it.
+
+### Use high sensitivity mode
+High sensitivity mode removes noise filtering for the maximum sensitivity. The graph becomes noisier, and false positives occur more often.
+
+To use it, turn on the **High sensitivity** switch.
+
+## Turn on audio feedback
+To play a tone when metal is detected, tap the speaker icon in the top-right corner. The volume increases with the field strength.

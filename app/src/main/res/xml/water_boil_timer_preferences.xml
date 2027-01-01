@@ -1,0 +1,18 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
+        app:title="@string/water_boil_timer">
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_water_boil_timer_alert_mode_holder"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/alerts" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

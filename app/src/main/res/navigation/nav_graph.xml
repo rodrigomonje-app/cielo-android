@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    app:startDestination="@id/augmentedRealityFragment">
+    <fragment
+        android:id="@+id/action_astronomy"
+        android:name="com.kylecorry.trail_sense.tools.astronomy.ui.AstronomyFragment"
+        android:label="AstronomyFragment">
+        <action
+            android:id="@+id/action_astronomyFragment_to_calibrateGPSFragment"
+            app:destination="@id/calibrateGPSFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+    <fragment
+        android:id="@+id/action_settings"
+        android:name="com.kylecorry.trail_sense.settings.ui.SettingsFragment"
+        android:label="SettingsFragment">
+        <action
+            android:id="@+id/action_settings_to_sensor_settings"
+            app:destination="@id/sensorSettingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_settings_to_privacy_settings"
+            app:destination="@id/privacySettingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_settings_to_theme_settings"
+            app:destination="@id/themeSettingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+
+        <action
+            android:id="@+id/action_action_settings_to_licenseFragment"
+            app:destination="@id/licenseFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+    <fragment
+        android:id="@+id/calibrateAltimeterFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.CalibrateAltimeterFragment"
+        android:label="CalibrateAltimeterFragment" />
+    <fragment
+        android:id="@+id/calibrateCompassFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.CalibrateCompassFragment"
+        android:label="CalibrateCompassFragment" />
+    <fragment
+        android:id="@+id/calibrateGPSFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.CalibrateGPSFragment"
+        android:label="CalibrateGPSFragment" />
+    <fragment
+        android:id="@+id/licenseFragment"
+        android:name="com.kylecorry.trail_sense.settings.licenses.LicenseFragment"
+        android:label="LicenseFragment" />
+    <fragment
+        android:id="@+id/astronomySettingsFragment"
+        android:name="com.kylecorry.trail_sense.tools.astronomy.ui.AstronomySettingsFragment"
+        android:label="AstronomySettingsFragment" />
+    <fragment
+        android:id="@+id/privacySettingsFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.PrivacySettingsFragment"
+        android:label="PrivacySettingsFragment">
+        <action
+            android:id="@+id/action_privacy_settings_to_gps_calibration"
+            app:destination="@id/calibrateGPSFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+    <fragment
+        android:id="@+id/themeSettingsFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.ThemeSettingsFragment"
+        android:label="ThemeSettingsFragment" />
+    <fragment
+        android:id="@+id/sensorSettingsFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.SensorSettingsFragment"
+        android:label="SensorSettingsFragment" />
+    <fragment
+        android:id="@+id/augmentedRealitySettingsFragment"
+        android:name="com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealitySettingsFragment"
+        android:label="AugmentedRealitySettingsFragment" />
+    <fragment
+        android:id="@+id/cameraSettingsFragment"
+        android:name="com.kylecorry.trail_sense.settings.ui.CameraSettingsFragment"
+        android:label="CameraSettingsFragment" />
+    <fragment
+        android:id="@+id/augmentedRealityFragment"
+        android:name="com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityFragment"
+        android:label="AugmentedRealityFragment">
+        <argument
+            android:name="mode"
+            android:defaultValue="1L"
+            app:argType="long" />
+        <argument
+            android:name="camera_enabled"
+            android:defaultValue="true"
+            app:argType="boolean" />
+    </fragment>
+    <fragment
+        android:id="@+id/fragmentToolErrorHandler"
+        android:name="com.kylecorry.trail_sense.main.errors.ErrorHandlerFragment"
+        android:label="ErrorHandlerFragment">
+        <argument
+            android:name="tool_id"
+            app:argType="long" />
+        <argument
+            android:name="error"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+</navigation>

@@ -1,0 +1,89 @@
+package com.kylecorry.trail_sense.settings.ui
+
+import android.os.Bundle
+import com.google.android.material.color.DynamicColors
+import com.kylecorry.andromeda.core.cache.DependencyRegistry
+import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
+import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.shared.preferences.setOptions
+import com.kylecorry.trail_sense.shared.requireMainActivity
+import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.tools.widgets.WidgetTheme
+
+class ThemeSettingsFragment : AndromedaPreferenceFragment() {
+
+    private val prefs by lazy { UserPreferences(requireContext()) }
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.theme_preferences, rootKey)
+
+        reloadThemeOnChange(list(R.string.pref_theme))
+
+        val dynamicColorsSwitch = switch(R.string.pref_use_dynamic_colors)
+        val dynamicCompassColorsSwitch = switch(R.string.pref_use_dynamic_colors_on_compass)
+        dynamicColorsSwitch?.isVisible = DynamicColors.isDynamicColorAvailable()
+        dynamicCompassColorsSwitch?.isVisible = DynamicColors.isDynamicColorAvailable()
+        dynamicCompassColorsSwitch?.isEnabled = prefs.useDynamicColors
+        onClick(dynamicColorsSwitch) {
+            requireMainActivity().reloadTheme()
+            dynamicCompassColorsSwitch?.isEnabled = prefs.useDynamicColors
+            Tools.triggerWidgetUpdate(requireContext(), null)
+        }
+
+        val compactMode = switch(R.string.pref_use_compact_mode)
+        val navLabels = switch(R.string.pref_use_bottom_navigation_labels)
+        navLabels?.isEnabled = !prefs.useCompactMode
+        compactMode?.setOnPreferenceChangeListener { _, checked ->
+            requireMainActivity().changeBottomNavLabelsVisibility(checked as Boolean)
+            navLabels?.isEnabled = !(checked as Boolean)
+            true
+        }
+        navLabels?.setOnPreferenceChangeListener{_,checked->
+            requireMainActivity().showAllBottomNavLabels(checked as Boolean)
+            true
+        }
+
+        val nightModeFullscreen = switch(R.string.pref_night_mode_fullscreen)
+        nightModeFullscreen?.setOnPreferenceChangeListener { _, _ ->
+            requireMainActivity().reloadTheme()
+            true
+        }
+
+        val widgetTheme = list(R.string.pref_default_widget_theme)!!
+        val widgetThemes = mapOf(
+            WidgetTheme.System to getString(R.string.theme_system),
+            WidgetTheme.TransparentBlack to getString(
+                R.string.theme_transparent_type,
+                getString(R.string.widget_theme_black_text)
+            ),
+            WidgetTheme.TransparentWhite to getString(
+                R.string.theme_transparent_type,
+                getString(R.string.widget_theme_white_text)
+            )
+        )
+        widgetTheme.setOptions(widgetThemes) { it.id.toString() }
+        if (DependencyRegistry.get<PreferencesSubsystem>().preferences.getString(widgetTheme.key) == null) {
+            widgetTheme.value = WidgetTheme.System.id.toString()
+        }
+
+        onChange(widgetTheme) {
+            Tools.triggerWidgetUpdate(requireContext(), null)
+        }
+
+        val appThemeForWidgets = switch(R.string.pref_use_app_theme_for_widgets)
+        appThemeForWidgets?.isVisible = DynamicColors.isDynamicColorAvailable()
+        onClick(appThemeForWidgets) {
+            Tools.triggerWidgetUpdate(requireContext(), null)
+        }
+    }
+
+    private fun reloadThemeOnChange(pref: androidx.preference.Preference?) {
+        pref?.setOnPreferenceChangeListener { _, _ ->
+            requireMainActivity().reloadTheme()
+            true
+        }
+    }
+
+}

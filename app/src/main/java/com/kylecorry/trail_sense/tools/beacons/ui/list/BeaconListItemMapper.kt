@@ -1,0 +1,146 @@
+package com.kylecorry.trail_sense.tools.beacons.ui.list
+
+import android.content.Context
+import android.graphics.Color
+import android.widget.ImageView
+import androidx.core.text.buildSpannedString
+import com.kylecorry.andromeda.core.sensors.Quality
+import com.kylecorry.andromeda.core.ui.Colors
+import com.kylecorry.andromeda.views.list.ListIcon
+import com.kylecorry.andromeda.views.list.ListItem
+import com.kylecorry.andromeda.views.list.ListItemMapper
+import com.kylecorry.andromeda.views.list.ListMenuItem
+import com.kylecorry.andromeda.views.list.ResourceListIcon
+import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.sol.units.Distance
+import com.kylecorry.sol.units.DistanceUnits
+import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.main.getAppService
+import com.kylecorry.trail_sense.shared.CustomUiUtils
+import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
+import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.Units
+import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.sensors.CellSignalUtils
+import com.kylecorry.trail_sense.shared.text.appendHiddenIndicator
+import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
+import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
+import com.kylecorry.trail_sense.tools.navigation.domain.NavigationService
+
+class BeaconListItemMapper(
+    private val context: Context,
+    private val location: () -> Coordinate,
+    private val actionHandler: (Beacon, BeaconAction) -> Unit
+) : ListItemMapper<Beacon> {
+
+    private val prefs by lazy { UserPreferences(context) }
+
+    override fun map(value: Beacon): ListItem {
+        return value.toListItem(
+            context,
+            prefs.baseDistanceUnits,
+            location()
+        ) {
+            actionHandler(value, it)
+        }
+    }
+
+    private fun Beacon.toListItem(
+        context: Context,
+        units: DistanceUnits,
+        myLocation: Coordinate,
+        action: (BeaconAction) -> Unit
+    ): ListItem {
+
+        return ListItem(
+            id,
+            title = getAppService<FormatService>().formatBeaconName(this),
+            icon = getListIcon(context),
+            subtitle = buildSpannedString {
+                if (!visible && !temporary) {
+                    appendHiddenIndicator(context)
+                }
+                append(getDescription(context, units, myLocation))
+            },
+            longClickAction = { action(BeaconAction.Navigate) },
+            menu = getMenu(context, action)
+        ) {
+            action(BeaconAction.View)
+        }
+
+    }
+
+    private fun Beacon.getMenu(
+        context: Context,
+        action: (BeaconAction) -> Unit
+    ): List<ListMenuItem> {
+        val shared = listOf(
+            ListMenuItem(context.getString(R.string.navigate)) { action(BeaconAction.Navigate) },
+            ListMenuItem(context.getString(R.string.share_ellipsis)) { action(BeaconAction.Share) },
+        )
+        if (temporary) {
+            return shared
+        }
+        return shared + listOf(
+            ListMenuItem(context.getString(if (visible) R.string.hide else R.string.show)) {
+                action(BeaconAction.ToggleVisibility)
+            },
+            ListMenuItem(context.getString(R.string.edit)) { action(BeaconAction.Edit) },
+            ListMenuItem(context.getString(R.string.move_to)) { action(BeaconAction.Move) },
+            ListMenuItem(context.getString(R.string.delete)) { action(BeaconAction.Delete) },
+        )
+    }
+
+    private fun Beacon.getDescription(
+        context: Context,
+        units: DistanceUnits,
+        myLocation: Coordinate
+    ): String {
+        val formatService = FormatService.getInstance(context)
+        val navigationService = NavigationService()
+        val distance = navigationService.navigate(coordinate, myLocation, 0f).distance
+        val d = Distance.meters(distance).convertTo(units).toRelativeDistance()
+        return formatService.formatDistance(d, Units.getDecimalPlaces(d.units), false)
+    }
+
+    private fun Beacon.getListIcon(context: Context): ListIcon {
+        val foregroundScale = 0.6f
+        if (owner == BeaconOwner.User) {
+            return if (icon != null) {
+                val foregroundColor = Colors.mostContrastingColor(Color.WHITE, Color.BLACK, color)
+                ResourceListIcon(
+                    icon.icon,
+                    foregroundColor,
+                    backgroundId = R.drawable.bubble,
+                    backgroundTint = color,
+                    foregroundSize = foregroundScale * 24f
+                )
+            } else {
+                ResourceListIcon(
+                    R.drawable.bubble,
+                    color,
+                    scaleType = ImageView.ScaleType.CENTER
+                )
+            }
+        }
+
+        val formatService = FormatService.getInstance(context)
+
+        // WHY: Cell signal is the only other beacon owner shown, so its quality is parsed from the name
+        val quality = when {
+            name.contains(formatService.formatQuality(Quality.Poor)) -> Quality.Poor
+            name.contains(formatService.formatQuality(Quality.Moderate)) -> Quality.Moderate
+            name.contains(formatService.formatQuality(Quality.Good)) -> Quality.Good
+            else -> Quality.Unknown
+        }
+        val backgroundColor = CustomUiUtils.getQualityColor(quality)
+        val foregroundColor = Colors.mostContrastingColor(Color.WHITE, Color.BLACK, backgroundColor)
+        return ResourceListIcon(
+            CellSignalUtils.getCellQualityImage(quality),
+            foregroundColor,
+            backgroundId = R.drawable.bubble,
+            backgroundTint = backgroundColor,
+            foregroundSize = foregroundScale * 24f
+        )
+    }
+}

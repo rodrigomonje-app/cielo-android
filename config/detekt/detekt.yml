@@ -1,0 +1,71 @@
+config:
+  validation: true
+
+style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'Blocks the calling thread. Make the caller suspend instead.'
+  ForbiddenImport/AndroidLog:
+    active: true
+    excludes: ['**/shared/logging/Logger.kt']
+    forbiddenImports:
+      - value: 'android.util.Log'
+        reason: 'Use the Logger in shared/logging.'
+  ForbiddenImport/BoundFragment:
+    active: true
+    excludes: ['**/shared/extensions/TrailSenseReactiveFragment.kt']
+    forbiddenImports:
+      - value: 'com.kylecorry.andromeda.fragments.BoundFragment'
+        reason: 'Extend TrailSenseReactiveFragment instead.'
+  ForbiddenImport/DomainLayer:
+    active: true
+    includes: ['**/domain/**']
+    forbiddenImports:
+      - value: 'android.*'
+        reason: 'Domain code is plain Kotlin.'
+      - value: 'androidx.room.*'
+        reason: 'Persistence belongs in infrastructure.'
+      - value: 'androidx.lifecycle.*'
+        reason: 'Domain code is plain Kotlin.'
+      - value: 'com.kylecorry.trail_sense.*.infrastructure.*'
+        reason: 'Domain code cannot depend on infrastructure.'
+      - value: 'com.kylecorry.trail_sense.*.ui.*'
+        reason: 'Domain code cannot depend on UI.'
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  FunctionOnlyReturningConstant:
+    active: false
+  ReturnCount:
+    max: 5
+    excludeGuardClauses: true
+
+complexity:
+  LongMethod:
+    allowedLines: 100
+    ignoreFunction:
+      - 'update'
+      - 'getTool'
+  CyclomaticComplexMethod:
+    allowedComplexity: 20
+  TooManyFunctions:
+    allowedFunctionsPerClass: 20
+    ignorePrivate: true
+    ignoreOverridden: true
+
+naming:
+  PackageNaming:
+    active: false
+  
+orion:
+  NoRecursion:
+    active: true
+  WhyComment:
+    active: true
+
+empty-blocks:
+  EmptyFunctionBlock:
+    ignoreOverridden: true

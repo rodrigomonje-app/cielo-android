@@ -1,0 +1,46 @@
+package com.kylecorry.trail_sense.shared.sensors.speedometer
+
+import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.sol.units.DistanceUnits
+import com.kylecorry.sol.units.Speed
+import com.kylecorry.sol.units.TimeUnits
+import com.kylecorry.trail_sense.shared.ApproximateCoordinate
+import java.time.Duration
+
+object SpeedEstimator {
+
+    fun calculate(
+        lastLocation: ApproximateCoordinate,
+        newLocation: ApproximateCoordinate,
+        time: Duration
+    ): Speed {
+        if (lastLocation.coordinate == Coordinate.zero || newLocation.coordinate == Coordinate.zero) {
+            return Speed.from(0f, DistanceUnits.Meters, TimeUnits.Seconds)
+        }
+
+        val distance = lastLocation.coordinate.distanceTo(newLocation.coordinate)
+        if (time.isZero || time.isNegative) {
+            return Speed.from(0f, DistanceUnits.Meters, TimeUnits.Seconds)
+        }
+
+        val speed = distance / (time.toMillis() / 1000f)
+
+        val maxDistance = distance + lastLocation.accuracy.value + newLocation.accuracy.value
+        val minDistance =
+            (distance - lastLocation.accuracy.value - newLocation.accuracy.value).coerceAtLeast(
+                0f
+            )
+        val maxSpeed = maxDistance / (time.toMillis() / 1000f)
+        val minSpeed = minDistance / (time.toMillis() / 1000f)
+        val speedAccuracy = (maxSpeed - minSpeed) / 2f
+
+        val trueSpeed = if (speed < speedAccuracy * 0.68) {
+            0f
+        } else {
+            speed
+        }
+
+        return Speed.from(trueSpeed, DistanceUnits.Meters, TimeUnits.Seconds)
+    }
+
+}

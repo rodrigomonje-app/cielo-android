@@ -1,0 +1,168 @@
+package com.kylecorry.trail_sense.tools.paths.domain.hiking
+
+import com.kylecorry.sol.science.geography.Geography
+import com.kylecorry.sol.science.geology.Geology
+import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.sol.units.Distance
+import com.kylecorry.sol.units.DistanceUnits
+import com.kylecorry.sol.units.Speed
+import com.kylecorry.sol.units.TimeUnits
+import com.kylecorry.trail_sense.shared.data.DataUtils
+import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
+import java.time.Duration
+
+object HikingService {
+
+    fun getDistances(points: List<Coordinate>, minDistance: Float = 0f): List<Float> {
+        if (points.isEmpty()) {
+            return emptyList()
+        }
+        var distance = 0f
+        var last = points.first()
+
+        return points.map {
+            distance += it.distanceTo(last).coerceAtLeast(minDistance)
+            last = it
+            distance
+        }
+    }
+
+    fun correctElevations(
+        points: List<PathPoint>,
+        smoothing: Float = DEFAULT_ELEVATION_SMOOTHING
+    ): List<PathPoint> {
+        val distances by lazy { getDistances(points.map { it.coordinate }, MIN_DISTANCE_BETWEEN_SMOOTHED_POINTS) }
+        return DataUtils.smoothAutomatically(
+            points,
+            ELEVATION_SMOOTHING_OPTIONS,
+            smoothing,
+            { index, _ -> distances[index] },
+            { it.elevation }
+        ) { point, smoothed ->
+            point.copy(elevation = if (point.elevation == null) null else smoothed)
+        }
+    }
+
+    fun getHikingDifficulty(points: List<PathPoint>): HikingDifficulty {
+        return SimpleHikingDifficultyCalculator.calculate(points)
+    }
+
+    fun getAveragePace(difficulty: HikingDifficulty, factor: Float = DEFAULT_PACE_FACTOR): Speed {
+        val milesPerHour = when (difficulty) {
+            HikingDifficulty.Easy -> 1.5f
+            HikingDifficulty.Moderate -> 1.4f
+            HikingDifficulty.Hard -> 1.2f
+        }
+        return Speed.from(milesPerHour * factor, DistanceUnits.Miles, TimeUnits.Hours)
+    }
+
+    fun getElevations(path: List<PathPoint>): FloatArray {
+        val elevations = FloatArray(path.size)
+        var firstElevationIndex = -1
+        for (i in path.indices) {
+            if (firstElevationIndex == -1 && path[i].elevation != null) {
+                firstElevationIndex = i
+            }
+            elevations[i] = path[i].elevation ?: elevations.getOrElse(i - 1) { 0f }
+        }
+        if (firstElevationIndex == -1) {
+            return FloatArray(path.size)
+        }
+
+        for (i in 0 until firstElevationIndex) {
+            elevations[i] = elevations[firstElevationIndex]
+        }
+        return elevations
+    }
+
+    fun getElevationLossGain(path: List<PathPoint>): Pair<Distance, Distance> {
+        val (losses, gains) = getCumulativeElevationLossGain(path)
+        return Distance.meters(losses.lastOrNull() ?: 0f) to Distance.meters(gains.lastOrNull() ?: 0f)
+    }
+
+    fun getCumulativeElevationLossGain(path: List<PathPoint>): Pair<FloatArray, FloatArray> {
+        return getCumulativeElevationLossGain(getElevations(path))
+    }
+
+    fun getCumulativeElevationLossGain(elevations: FloatArray): Pair<FloatArray, FloatArray> {
+        val gains = FloatArray(elevations.size)
+        val losses = FloatArray(elevations.size)
+
+        for (i in 1..<elevations.size) {
+            val change = elevations[i] - elevations[i - 1]
+            gains[i] = gains[i - 1]
+            losses[i] = losses[i - 1]
+            if (change > 0) {
+                gains[i] += change
+            } else if (change < 0) {
+                losses[i] += change
+            }
+        }
+        return losses to gains
+    }
+
+    fun getSlopes(path: List<PathPoint>): List<Triple<PathPoint, PathPoint, Float>> {
+        return path.zipWithNext { a, b -> Triple(a, b, getSlope(a, b)) }
+    }
+
+    private fun getSlope(a: PathPoint, b: PathPoint): Float {
+        val startElevation = a.elevation ?: return 0f
+        val endElevation = b.elevation ?: return 0f
+        if (a.coordinate.distanceTo(b.coordinate) == 0f) {
+            return 0f
+        }
+        return Geology.getSlopeGrade(
+            a.coordinate, Distance.meters(startElevation),
+            b.coordinate, Distance.meters(endElevation)
+        )
+    }
+
+    fun getHikingDuration(
+        path: List<PathPoint>,
+        pace: Speed
+    ): Duration {
+        val gain = getElevationGain(path)
+        val distance = Geography.getPathDistance(path.map { it.coordinate })
+        return getHikingDuration(distance, gain, pace)
+    }
+
+    fun getHikingDuration(
+        distance: Distance,
+        elevationGain: Distance,
+        speed: Speed
+    ): Duration {
+        val speedValue = speed.convertTo(DistanceUnits.Meters, TimeUnits.Seconds).value.coerceAtLeast(0.1f)
+        val scarfs = getScarfsDistance(distance, elevationGain).meters().value
+        return Duration.ofSeconds((scarfs / speedValue).toLong())
+    }
+
+    fun getScarfsDistance(distance: Distance, elevationGain: Distance): Distance {
+        return Distance.meters(distance.meters().value + SCARF_ELEVATION_GAIN_FACTOR * elevationGain.meters().value)
+    }
+
+    fun getHikingDuration(
+        path: List<PathPoint>,
+        paceFactor: Float = DEFAULT_PACE_FACTOR,
+        difficulty: HikingDifficulty? = null
+    ): Duration {
+        val diff = difficulty ?: getHikingDifficulty(path)
+        return getHikingDuration(path, getAveragePace(diff, paceFactor))
+    }
+
+    fun getElevationGain(path: List<PathPoint>): Distance {
+        return Geography.getElevationGain(path.mapNotNull { it.elevation }.map { Distance.meters(it) })
+    }
+
+    private const val MIN_DISTANCE_BETWEEN_SMOOTHED_POINTS = 0.1f
+
+    // WHY: Chosen by minimizing the difference from USGS elevations on real paths (see HikingServiceTest)
+    private val ELEVATION_SMOOTHING_OPTIONS = DataUtils.AutomaticSmoothingOptions(
+        targetNoise = 1.2f,
+        minimumSpan = 60f,
+        maximumSpan = 300f,
+        spanStep = 10f
+    )
+    const val DEFAULT_ELEVATION_SMOOTHING = 0.5f
+    const val DEFAULT_PACE_FACTOR = 1.75f
+    const val SCARF_ELEVATION_GAIN_FACTOR = 7.92f
+}

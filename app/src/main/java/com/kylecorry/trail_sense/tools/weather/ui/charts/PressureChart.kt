@@ -1,0 +1,96 @@
+package com.kylecorry.trail_sense.tools.weather.ui.charts
+
+import com.kylecorry.andromeda.core.system.Resources
+import com.kylecorry.andromeda.core.ui.Colors.withAlpha
+import com.kylecorry.andromeda.views.chart.Chart
+import com.kylecorry.andromeda.views.chart.data.LineChartLayer
+import com.kylecorry.andromeda.views.chart.label.NumberChartLabelFormatter
+import com.kylecorry.sol.math.MathExtensions.roundPlaces
+import com.kylecorry.sol.units.Pressure
+import com.kylecorry.sol.units.PressureUnits
+import com.kylecorry.sol.units.Reading
+import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
+import com.kylecorry.trail_sense.shared.Units
+import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
+import com.kylecorry.trail_sense.shared.views.chart.RoundedChartRange
+import com.kylecorry.trail_sense.shared.views.chart.label.HourChartLabelFormatter
+import java.time.Instant
+
+
+class PressureChart(private val chart: Chart) {
+
+    private var startTime = Instant.now()
+
+    private var minRange = MIN_RANGE
+    private var precision = 1
+    private var margin = 1f
+
+    private val yAxis = DottedYAxis(chart)
+
+    private val color = Resources.getPrimaryColor(chart.context)
+
+    private val rawLine = LineChartLayer(
+        emptyList(),
+        AppColor.Gray.color.withAlpha(50)
+    )
+
+    private val line = LineChartLayer(
+        emptyList(),
+        color,
+        ChartStyle.LINE_THICKNESS_DP
+    )
+
+    init {
+        chart.configureXAxis(
+            labelCount = 7,
+            drawGridLines = false,
+            labelFormatter = HourChartLabelFormatter(chart.context) { startTime }
+        )
+
+        chart.emptyText = chart.context.getString(R.string.no_data)
+
+        chart.setShouldRerenderEveryCycle(false)
+
+        chart.plot(yAxis.grid, rawLine, line)
+    }
+
+    private fun setUnits(units: PressureUnits) {
+        minRange = Pressure.hpa(MIN_RANGE).convertTo(units).value
+        precision = (Units.getDecimalPlaces(units) - 1).coerceAtLeast(0)
+        margin = Pressure.hpa(MARGIN).convertTo(units).value.roundPlaces(2)
+    }
+
+    fun plot(
+        data: List<Reading<Pressure>>,
+        raw: List<Reading<Pressure>>? = null
+    ) {
+        startTime = data.firstOrNull()?.time ?: Instant.now()
+        setUnits(data.firstOrNull()?.value?.units ?: PressureUnits.Hpa)
+        val values = Chart.getDataFromReadings(data, startTime) {
+            it.value
+        }
+
+        val range = RoundedChartRange.of(values.map { it.y }, margin, minRange)
+        yAxis.configure(range, NumberChartLabelFormatter(precision)::format)
+
+        if (raw != null) {
+            rawLine.data = Chart.getDataFromReadings(raw, startTime) {
+                it.value
+            }
+        } else {
+            rawLine.data = emptyList()
+        }
+
+        line.data = values
+
+        chart.invalidate()
+    }
+
+    companion object {
+        const val MIN_RANGE = 40f
+        const val MARGIN = 1f
+    }
+}

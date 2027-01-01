@@ -1,0 +1,60 @@
+package com.kylecorry.trail_sense.tools.augmented_reality.domain.mapper
+
+import android.graphics.RectF
+import com.kylecorry.andromeda.core.units.PixelCoordinate
+import com.kylecorry.sol.math.Vector2
+import com.kylecorry.sol.math.Vector3
+import com.kylecorry.sol.math.geometry.Size
+import com.kylecorry.sol.science.optics.Optics
+
+class SimplePerspectiveCameraAnglePixelMapper : CameraAnglePixelMapper {
+
+    private val linear = LinearCameraAnglePixelMapper()
+
+    override fun getAngle(
+        x: Float,
+        y: Float,
+        imageRect: RectF,
+        fieldOfView: Size
+    ): Vector2 {
+        val fx = Optics.getFocalLength(fieldOfView.width, imageRect.width())
+        val fy = Optics.getFocalLength(fieldOfView.height, imageRect.height())
+
+        val worldZ = 1f
+        val worldX = (x - imageRect.centerX()) * worldZ / fx
+        val worldY = -(y - imageRect.centerY()) * worldZ / fy
+
+        val world = Vector3(worldX, worldY, worldZ)
+        val spherical = CameraAnglePixelMapper.toSpherical(world)
+        return Vector2(spherical.z, spherical.y)
+    }
+
+    override fun getPixel(
+        angleX: Float,
+        angleY: Float,
+        imageRect: RectF,
+        fieldOfView: Size,
+        distance: Float?
+    ): PixelCoordinate {
+        val world = CameraAnglePixelMapper.toCartesian(angleX, angleY, distance ?: 1f)
+        return getPixel(world, imageRect, fieldOfView)
+    }
+
+    override fun getPixel(world: Vector3, imageRect: RectF, fieldOfView: Size): PixelCoordinate {
+        if (world.z < 0) {
+            return linear.getPixel(world, imageRect, fieldOfView)
+        }
+
+        val fy = Optics.getFocalLength(fieldOfView.height, imageRect.height())
+        val fx = Optics.getFocalLength(fieldOfView.width, imageRect.width())
+
+        val x = fx * world.x
+        val y = fy * world.y
+
+        val screenX = x / world.z + imageRect.centerX()
+        val screenY = -y / world.z + imageRect.centerY()
+
+        return PixelCoordinate(screenX, screenY)
+    }
+
+}

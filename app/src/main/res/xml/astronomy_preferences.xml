@@ -1,0 +1,66 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
+        app:title="@string/general">
+
+        <ListPreference
+            app:defaultValue="actual"
+            app:entries="@array/sun_times_entries"
+            app:entryValues="@array/sun_times_values"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_sun_time_mode"
+            app:singleLineTitle="false"
+            app:title="@string/pref_sun_time_mode_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_center_sun_and_moon"
+            app:singleLineTitle="false"
+            app:title="@string/pref_center_sun_and_moon_title" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_show_astronomy_bands"
+            app:singleLineTitle="false"
+            app:title="@string/pref_show_astronomy_bands_title" />
+
+        <SwitchPreferenceCompat
+            android:summary="@string/pref_start_camera_in_3d_view_summary"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_start_camera_in_3d_view"
+            app:singleLineTitle="false"
+            app:title="@string/pref_start_camera_in_3d_view_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
+        app:title="@string/quick_actions">
+
+        <ListPreference
+            app:defaultValue="14"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_astronomy_quick_action_left"
+            app:singleLineTitle="false"
+            app:title="@string/left_quick_action"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="-1"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_astronomy_quick_action_right"
+            app:singleLineTitle="false"
+            app:title="@string/right_quick_action"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
+
+</PreferenceScreen>

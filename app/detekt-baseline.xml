@@ -1,0 +1,281 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AndromedaExtensions.kt:x.isNaN() || y.isNaN() || other.x.isNaN() || other.y.isNaN()</ID>
+    <ID>ComplexCondition:CalibratedCameraAnglePixelMapper.kt:CalibratedCameraAnglePixelMapper$focalLength == null || opticalCenter == null || preActiveArray == null || activeArray == null</ID>
+    <ID>ComplexCondition:ClimateFragment.kt:ClimateFragment$start.month == Month.JANUARY &amp;&amp; start.dayOfMonth &lt; 10 &amp;&amp; end.month == Month.DECEMBER &amp;&amp; end.dayOfMonth &gt; 20</ID>
+    <ID>ComplexCondition:CreateTideFragment.kt:CreateTideFragment$(tides.isEmpty() &amp;&amp; estimateAlgorithm == TideEstimator.Clock) || (estimateType == EstimateType.LunitidalIntervalManualUTC &amp;&amp; lunitidalInterval == null) || (estimateType == EstimateType.LunitidalIntervalManualLocal &amp;&amp; (lunitidalInterval == null || location == null)) || (tides.isEmpty() &amp;&amp; estimateType == EstimateType.LunitidalIntervalAuto)</ID>
+    <ID>ComplexCondition:EncodedDataImageReader.kt:EncodedDataImageReader.Companion.&lt;no name provided&gt;$!convertZero &amp;&amp; red == 0f &amp;&amp; green == 0f &amp;&amp; blue == 0f</ID>
+    <ID>ComplexCondition:FormatService.kt:FormatService$!(strs.size &gt; 0 &amp;&amp; seconds == 0L) &amp;&amp; seconds &gt;= 0 &amp;&amp; includeSeconds &amp;&amp; (!short || (hours == 0L &amp;&amp; minutes == 0L))</ID>
+    <ID>ComplexCondition:FragmentBallisticsCalculator.kt:FragmentBallisticsCalculator$bulletSpeed != null &amp;&amp; bulletSpeed.value &gt; 0 &amp;&amp; zeroDistance != null &amp;&amp; scopeHeight != null</ID>
+    <ID>ComplexCondition:FragmentToolTriangulate.kt:FragmentToolTriangulate$location1 == null || location2 == null || direction1 == null || direction2 == null</ID>
+    <ID>ComplexCondition:GeoJsonPointRenderer.kt:GeoJsonPointRenderer$shape == GEO_JSON_PROPERTY_MARKER_SHAPE_CIRCLE || (shape == null &amp;&amp; iconRes == null &amp;&amp; bitmap == null)</ID>
+    <ID>ComplexCondition:LineClipper.kt:LineClipper$!(start.x &lt; bounds.left &amp;&amp; end.x &lt; bounds.left || start.x &gt; bounds.right &amp;&amp; end.x &gt; bounds.right || start.y &lt; bounds.bottom &amp;&amp; end.y &lt; bounds.bottom || start.y &gt; bounds.top &amp;&amp; end.y &gt; bounds.top)</ID>
+    <ID>ComplexCondition:PerspectiveCorrectionView.kt:PerspectiveCorrectionView$image == null &amp;&amp; imagePath != null &amp;&amp; width &gt; 0 &amp;&amp; height &gt; 0</ID>
+    <ID>ComplexCondition:PhotoMapEntity.kt:PhotoMapEntity$percentX1 != null &amp;&amp; percentY1 != null &amp;&amp; longitude1 != null &amp;&amp; latitude1 != null</ID>
+    <ID>ComplexCondition:PhotoMapEntity.kt:PhotoMapEntity$percentX2 != null &amp;&amp; percentY2 != null &amp;&amp; longitude2 != null &amp;&amp; latitude2 != null</ID>
+    <ID>ComplexCondition:PixelInterpolators.kt:BilinearInterpolator$x1y1 == null || x1y2 == null || x2y1 == null || x2y2 == null || x1y1.isNaN() || x1y2.isNaN() || x2y1.isNaN() || x2y2.isNaN()</ID>
+    <ID>ConstructorParameterNaming:DEMElevation.kt:DEMElevation$private val _elevation: Float</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelFile$val latitude_end: Double</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelFile$val latitude_start: Double</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelFile$val longitude_end: Double</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelFile$val longitude_start: Double</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelIndex$val compression_method: String</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelIndex$val has_water_mask: Boolean? = null</ID>
+    <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelIndex$val resolution_arc_seconds: Int</ID>
+    <ID>CyclomaticComplexMethod:AstronomyGuidanceTargetPicker.kt:AstronomyGuidanceTargetPicker$private suspend fun getGuidanceOptions: List&lt;AstronomyGuidanceOption&gt;</ID>
+    <ID>CyclomaticComplexMethod:ClimateFragment.kt:ClimateFragment$override fun update</ID>
+    <ID>CyclomaticComplexMethod:ClimateFragment.kt:ClimateFragment$private fun getClimateDescription: Pair&lt;String, String&gt;</ID>
+    <ID>CyclomaticComplexMethod:EnhancedImageView.kt:EnhancedImageView$override fun tileVisible: Boolean</ID>
+    <ID>CyclomaticComplexMethod:FieldGuideTagNameMapper.kt:FieldGuideTagNameMapper$fun getName: String</ID>
+    <ID>CyclomaticComplexMethod:FormatService.kt:FormatService$fun getDistanceUnitName: String</ID>
+    <ID>CyclomaticComplexMethod:FragmentScopeAdjustment.kt:FragmentScopeAdjustment$override fun update</ID>
+    <ID>CyclomaticComplexMethod:GeoJsonLineStringRenderer.kt:GeoJsonLineStringRenderer$private suspend fun renderFeaturesInBackground</ID>
+    <ID>CyclomaticComplexMethod:GeoJsonPointRenderer.kt:GeoJsonPointRenderer$private fun convertFeaturesToMarkers</ID>
+    <ID>CyclomaticComplexMethod:GeographicImageSource.kt:GeographicImageSource$suspend fun read</ID>
+    <ID>CyclomaticComplexMethod:LineClipper.kt:LineClipper$fun clip</ID>
+    <ID>CyclomaticComplexMethod:MapFragment.kt:MapFragment$override fun update</ID>
+    <ID>CyclomaticComplexMethod:MapLayerPreferenceManager.kt:MapLayerPreferenceManager$fun populatePreferences: List&lt;LayerHeaderPreference&gt;</ID>
+    <ID>CyclomaticComplexMethod:PhotoMapsFragment.kt:PhotoMapsFragment$override fun onViewCreated</ID>
+    <ID>EmptyClassBlock:ProguardIgnore.kt:ProguardIgnore${ }</ID>
+    <ID>EmptyFunctionBlock:FieldGuidePageFragment.kt:FieldGuidePageFragment${ }</ID>
+    <ID>ExplicitItLambdaParameter:LighterPackIOService.kt:LighterPackIOService${ it -&gt; val name = it.getOrNull(nameIdx) ?: "" val category = parseCategoryString(it.getOrNull(categoryIdx) ?: "") val weight = it.getOrNull(weightAmountIdx)?.toFloatOrNull() val unit = it.getOrNull(weightUnitIdx)?.let { parseWeightUnit(it) } ?: WeightUnits.Grams val packedQty = it.getOrNull(packedQtyIdx)?.toDoubleCompat() ?: 0.0 val desiredQty = it.getOrNull(desiredQtyIdx)?.toDoubleCompat() ?: it.getOrNull(qtyIdx) ?.toDoubleCompat() ?: 0.0 val isOptional = parseOptional(it.getOrNull(optionalIdx)) PackItem( 0, 0, name, category, amount = packedQty, desiredAmount = desiredQty, weight = weight?.let { Weight.from(it, unit) }, isOptional = isOptional ) }</ID>
+    <ID>LargeClass:FormatService.kt:FormatService</ID>
+    <ID>LargeClass:Licenses.kt:Licenses</ID>
+    <ID>LargeClass:PathOverviewFragment.kt:PathOverviewFragment : BoundFragment</ID>
+    <ID>LongMethod:ARAstronomyLayer.kt:ARAstronomyLayer$private fun updatePositions</ID>
+    <ID>LongMethod:AppDatabase.kt:AppDatabase.Companion$@VisibleForTesting internal fun buildDatabase: AppDatabase</ID>
+    <ID>LongMethod:CreateTideFragment.kt:CreateTideFragment$override fun onViewCreated</ID>
+    <ID>LongMethod:GeoJsonLineStringRenderer.kt:GeoJsonLineStringRenderer$private suspend fun renderFeaturesInBackground</ID>
+    <ID>LongMethod:GeoJsonPointRenderer.kt:GeoJsonPointRenderer$private fun convertFeaturesToMarkers</ID>
+    <ID>LongMethod:MapLayerPreferenceManager.kt:MapLayerPreferenceManager$fun populatePreferences: List&lt;LayerHeaderPreference&gt;</ID>
+    <ID>LongMethod:PathOverviewFragment.kt:PathOverviewFragment$override fun onViewCreated</ID>
+    <ID>LongMethod:PathsSettingsFragment.kt:PathsSettingsFragment$override fun onCreatePreferences</ID>
+    <ID>LongMethod:ThermometerSettingsFragment.kt:ThermometerSettingsFragment$override fun onCreatePreferences</ID>
+    <ID>LongMethod:TileLoader.kt:TileLoader$private fun fillNeighborPixels</ID>
+    <ID>LongMethod:WeatherSettingsFragment.kt:WeatherSettingsFragment$override fun onCreatePreferences</ID>
+    <ID>LoopWithTooManyJumpStatements:CrossBoundaryPixelProvider.kt:CrossBoundaryPixelProvider$for</ID>
+    <ID>LoopWithTooManyJumpStatements:GeoJsonLineStringRenderer.kt:GeoJsonLineStringRenderer$for</ID>
+    <ID>LoopWithTooManyJumpStatements:GeographicImageSource.kt:GeographicImageSource$for</ID>
+    <ID>LoopWithTooManyJumpStatements:LineClipper.kt:LineClipper$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PhenologyService.kt:PhenologyService$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TideModel.kt:TideModel$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TileQueue.kt:TileQueue$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ToolKeywordLoader.kt:ToolKeywordLoader$for</ID>
+    <ID>MatchingDeclarationName:MapLayerExtensions.kt:MapLayerParams</ID>
+    <ID>NestedBlockDepth:EncodedDataImageReader.kt:EncodedDataImageReader$override suspend fun getRegion: Pair&lt;FloatBitmap, Boolean&gt;?</ID>
+    <ID>NestedBlockDepth:GeographicImageUtils.kt:GeographicImageUtils$suspend fun getNearestPixelOfAsset: PixelCoordinate?</ID>
+    <ID>PrintStackTrace:CalibrateAltimeterFragment.kt:CalibrateAltimeterFragment$e</ID>
+    <ID>PrintStackTrace:CameraView.kt:CameraView$e</ID>
+    <ID>PrintStackTrace:CustomUiUtils.kt:CustomUiUtils$e</ID>
+    <ID>PrintStackTrace:FeatureRenderer.kt:FeatureRenderer$e</ID>
+    <ID>PrintStackTrace:FragmentToolMetalDetector.kt:FragmentToolMetalDetector$e</ID>
+    <ID>PrintStackTrace:GeoJsonLayer.kt:GeoJsonLayer$e</ID>
+    <ID>PrintStackTrace:ImageTile.kt:ImageTile$e</ID>
+    <ID>PrintStackTrace:MapViewLayerManager.kt:MapViewLayerManager$e</ID>
+    <ID>PrintStackTrace:QuickActionWhistle.kt:QuickActionWhistle$e</ID>
+    <ID>PrintStackTrace:ScanQRFragment.kt:ScanQRFragment$e</ID>
+    <ID>PrintStackTrace:SightingCompassView.kt:SightingCompassView$e</ID>
+    <ID>PrintStackTrace:ToolWhistleFragment.kt:ToolWhistleFragment$e</ID>
+    <ID>PrintStackTrace:TrailSenseTextView.kt:TrailSenseTextView$e</ID>
+    <ID>RethrowCaughtException:MapExportService.kt:MapExportService$throw e</ID>
+    <ID>ReturnCount:PorterStemmer.kt:PorterStemmer$private fun step1b: String</ID>
+    <ID>ReturnCount:SensorService.kt:SensorService$fun getAltimeter: IAltimeter</ID>
+    <ID>SwallowedException:CachedTileCleanupWorker.kt:CachedTileCleanupWorker$e: Exception</ID>
+    <ID>SwallowedException:Extensions.kt:e: Exception</ID>
+    <ID>SwallowedException:FieldGuidePageListItemMapper.kt:FieldGuidePageListItemMapper$e: Exception</ID>
+    <ID>SwallowedException:FileSubsystem.kt:FileSubsystem$e: Exception</ID>
+    <ID>SwallowedException:GPSDiagnosticScanner.kt:GPSDiagnosticScanner$e: Exception</ID>
+    <ID>SwallowedException:MaskedProgressView.kt:MaskedProgressView$e: Exception</ID>
+    <ID>SwallowedException:PhotoMapListItemMapper.kt:PhotoMapListItemMapper$e: Exception</ID>
+    <ID>SwallowedException:PreferenceMigrator.kt:PreferenceMigrator.Companion$e: Exception</ID>
+    <ID>SwallowedException:RestoreCommand.kt:RestoreCommand$e: BackupService.InvalidBackupException</ID>
+    <ID>SwallowedException:RestoreCommand.kt:RestoreCommand$e: BackupService.NewerBackupException</ID>
+    <ID>TooGenericExceptionCaught:AndromedaExtensions.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CachedTileCleanupWorker.kt:CachedTileCleanupWorker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CalibrateAltimeterFragment.kt:CalibrateAltimeterFragment$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CameraView.kt:CameraView$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CustomUiUtils.kt:CustomUiUtils$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DigitalElevationModel.kt:DigitalElevationModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Extensions.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FeatureRenderer.kt:FeatureRenderer$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:FieldGuidePageListItemMapper.kt:FieldGuidePageListItemMapper$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FileSubsystem.kt:FileSubsystem$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FragmentToolMetalDetector.kt:FragmentToolMetalDetector$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GPSDiagnosticScanner.kt:GPSDiagnosticScanner$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GeoJsonLayer.kt:GeoJsonLayer$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ImageTile.kt:ImageTile$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:MapExportService.kt:MapExportService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MapViewLayerManager.kt:MapViewLayerManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MaskedProgressView.kt:MaskedProgressView$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PhotoMapListItemMapper.kt:PhotoMapListItemMapper$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PreferenceMigrator.kt:PreferenceMigrator.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:QuickActionWhistle.kt:QuickActionWhistle$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ScanQRFragment.kt:ScanQRFragment$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SightingCompassView.kt:SightingCompassView$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TemperatureServiceExtensions.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ToolWhistleFragment.kt:ToolWhistleFragment$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TrailSenseTextView.kt:TrailSenseTextView$e: Exception</ID>
+    <ID>TooManyFunctions:AppDatabase.kt:AppDatabase : RoomDatabase</ID>
+    <ID>TooManyFunctions:AstronomyService.kt:AstronomyService</ID>
+    <ID>TooManyFunctions:CachedTileDao.kt:CachedTileDao</ID>
+    <ID>TooManyFunctions:Converters.kt:Converters</ID>
+    <ID>TooManyFunctions:CustomUiUtils.kt:CustomUiUtils</ID>
+    <ID>TooManyFunctions:Extensions.kt:com.kylecorry.trail_sense.shared.Extensions.kt</ID>
+    <ID>TooManyFunctions:FileSubsystem.kt:FileSubsystem</ID>
+    <ID>TooManyFunctions:FormatService.kt:FormatService</ID>
+    <ID>TooManyFunctions:GeoJsonExtensions.kt:com.kylecorry.trail_sense.shared.extensions.GeoJsonExtensions.kt</ID>
+    <ID>TooManyFunctions:HikingService.kt:HikingService</ID>
+    <ID>TooManyFunctions:Hooks.kt:com.kylecorry.trail_sense.shared.extensions.Hooks.kt</ID>
+    <ID>TooManyFunctions:IPackRepo.kt:IPackRepo</ID>
+    <ID>TooManyFunctions:IPathService.kt:IPathService : ICleanable</ID>
+    <ID>TooManyFunctions:IWaypointRepo.kt:IWaypointRepo</ID>
+    <ID>TooManyFunctions:OfflineMapService.kt:OfflineMapService</ID>
+    <ID>TooManyFunctions:PermissionUtils.kt:com.kylecorry.trail_sense.shared.permissions.PermissionUtils.kt</ID>
+    <ID>TooManyFunctions:ToolDiagnosticFactory.kt:ToolDiagnosticFactory</ID>
+    <ID>TooManyFunctions:Tools.kt:Tools</ID>
+    <ID>TooManyFunctions:WaypointDao.kt:WaypointDao</ID>
+    <ID>UnusedParameter:AstronomySettingsFragment.kt:AstronomySettingsFragment$data: Bundle</ID>
+    <ID>UnusedParameter:AveragePaceSpeedometer.kt:AveragePaceSpeedometer$data: Bundle</ID>
+    <ID>UnusedParameter:FieldGuidePageFragment.kt:FieldGuidePageFragment$tag: FieldGuidePageTag</ID>
+    <ID>UnusedParameter:FileSubsystem.kt:FileSubsystem$maxSize: Size? = null</ID>
+    <ID>UnusedParameter:FormatService.kt:FormatService$short: Boolean = false</ID>
+    <ID>UnusedParameter:GeoJsonLayer.kt:GeoJsonLayer$data: Bundle</ID>
+    <ID>UnusedParameter:GeoJsonLineStringRenderer.kt:GeoJsonLineStringRenderer$context: Context</ID>
+    <ID>UnusedParameter:GeoJsonPolygonRenderer.kt:GeoJsonPolygonRenderer$context: Context</ID>
+    <ID>UnusedParameter:MainActivity.kt:MainActivity$data: Bundle</ID>
+    <ID>UnusedParameter:PathsFragment.kt:PathsFragment$data: Bundle</ID>
+    <ID>UnusedParameter:PathsSettingsFragment.kt:PathsSettingsFragment$data: Bundle</ID>
+    <ID>UnusedParameter:PedometerSettingsFragment.kt:PedometerSettingsFragment$data: Bundle</ID>
+    <ID>UnusedParameter:TileMapLayer.kt:TileMapLayer$data: Bundle</ID>
+    <ID>UnusedParameter:ToolServiceQuickAction.kt:ToolServiceQuickAction$data: Bundle</ID>
+    <ID>UnusedParameter:ToolServiceTile.kt:ToolServiceTile$data: Bundle</ID>
+    <ID>VariableNaming:ChartToolWidgetViewBase.kt:ChartToolWidgetViewBase$private val LAYOUT = R.layout.widget_layout_chart</ID>
+    <ID>VariableNaming:ChartToolWidgetViewBase.kt:ChartToolWidgetViewBase$protected val CHART = R.id.widget_chart</ID>
+    <ID>VariableNaming:ChartToolWidgetViewBase.kt:ChartToolWidgetViewBase$protected val ROOT = R.id.widget_frame</ID>
+    <ID>VariableNaming:ChartToolWidgetViewBase.kt:ChartToolWidgetViewBase$protected val TITLE_TEXTVIEW = R.id.widget_title</ID>
+    <ID>VariableNaming:DurationInputView.kt:DurationInputView$private val PLACES_MINUTES = 3</ID>
+    <ID>VariableNaming:DurationInputView.kt:DurationInputView$private val PLACES_SECONDS = 5</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$val pk_km1DotHkt = Pk_km1.dot(H.transpose())</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var B = Matrix.zeros(stateSize, controlSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var F = Matrix.zeros(stateSize, stateSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var H = Matrix.zeros(measurementSize, stateSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var K = Matrix.zeros(stateSize, measurementSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Pk_k = Matrix.zeros(stateSize, stateSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Pk_km1 = Matrix.zeros(stateSize, stateSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Q = Matrix.zeros(stateSize, stateSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var R = Matrix.zeros(measurementSize, measurementSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Sk = Matrix.zeros(measurementSize, measurementSize)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Uk = Matrix.zeros(controlSize, 1)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Xk_k = Matrix.zeros(stateSize, 1)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Xk_km1 = Matrix.zeros(stateSize, 1)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Yk = Matrix.zeros(measurementSize, 1)</ID>
+    <ID>VariableNaming:KalmanFilter.kt:KalmanFilter$var Zk = Matrix.zeros(measurementSize, 1)</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$// WHY: TRI category thresholds from Riley et al. https://www.researchgate.net/figure/Terrain-Ruggedness-Index-TRI-Categories-from-Riley-et-al-102_tbl1_272661635 private val CATEGORY_RESOLUTION = 1000f</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val CATEGORY_EXTREMELY_RUGGED = 4367 / CATEGORY_RESOLUTION</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val CATEGORY_HIGHLY_RUGGED = 958 / CATEGORY_RESOLUTION</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val CATEGORY_INTERMEDIATELY_RUGGED = 239 / CATEGORY_RESOLUTION</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val CATEGORY_LEVEL = 80 / CATEGORY_RESOLUTION</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val CATEGORY_MODERATELY_RUGGED = 497 / CATEGORY_RESOLUTION</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val CATEGORY_NEARLY_LEVEL = 116 / CATEGORY_RESOLUTION</ID>
+    <ID>VariableNaming:RuggednessColorMap.kt:RuggednessDefaultColorMap$private val MAX = CATEGORY_EXTREMELY_RUGGED</ID>
+    <ID>VariableNaming:SimpleToolWidgetView.kt:SimpleToolWidgetView$private val LAYOUT = R.layout.widget_layout_small_simple</ID>
+    <ID>VariableNaming:SimpleToolWidgetView.kt:SimpleToolWidgetView$protected val ICON_IMAGEVIEW = R.id.widget_icon</ID>
+    <ID>VariableNaming:SimpleToolWidgetView.kt:SimpleToolWidgetView$protected val ICON_IMAGEVIEW_TEXT_COLOR = R.id.widget_icon_text_color</ID>
+    <ID>VariableNaming:SimpleToolWidgetView.kt:SimpleToolWidgetView$protected val ROOT = R.id.widget_frame</ID>
+    <ID>VariableNaming:SimpleToolWidgetView.kt:SimpleToolWidgetView$protected val SUBTITLE_TEXTVIEW = R.id.widget_subtitle</ID>
+    <ID>VariableNaming:SimpleToolWidgetView.kt:SimpleToolWidgetView$protected val TITLE_TEXTVIEW = R.id.widget_title</ID>
+    <ID>ForbiddenImport/AndroidLog:TileMath.kt:import android.util.Log</ID>
+    <ID>ForbiddenImport/AndroidLog:TrailSenseApplication.kt:import android.util.Log</ID>
+    <ID>ForbiddenImport/BoundFragment:AstronomyFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:AugmentedRealityFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:BeaconListFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:ClinometerFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:CloudFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:CloudResultsFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:CreateFieldGuidePageFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:FragmentToolMetalDetector.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:FragmentToolPedometer.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:FragmentToolSolarPanel.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:FragmentToolTriangulate.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:OfflineMapListFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:PathsFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:PhotoMapCalibrationFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:PhotoMapsFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:PlaceBeaconFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:RulerFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:ScanQRFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:SensorDetailsFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:TemperatureEstimationFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:ToolClockFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:ToolWhistleFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:ToolsFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:TurnBackFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:ViewPhotoMapFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/BoundFragment:WarpMapFragment.kt:import com.kylecorry.andromeda.fragments.BoundFragment</ID>
+    <ID>ForbiddenImport/DomainLayer:ARCenteredCalibrator.kt:import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityView</ID>
+    <ID>ForbiddenImport/DomainLayer:ARPoint.kt:import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityView</ID>
+    <ID>ForbiddenImport/DomainLayer:AltitudePointColoringStrategy.kt:import android.util.Range</ID>
+    <ID>ForbiddenImport/DomainLayer:AltitudePointDisplayFactory.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:AltitudePointDisplayFactory.kt:import android.util.Range</ID>
+    <ID>ForbiddenImport/DomainLayer:AstronomySubsystem.kt:import android.annotation.SuppressLint</ID>
+    <ID>ForbiddenImport/DomainLayer:AstronomySubsystem.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:BatteryReadingEntity.kt:import androidx.room.ColumnInfo</ID>
+    <ID>ForbiddenImport/DomainLayer:BatteryReadingEntity.kt:import androidx.room.Entity</ID>
+    <ID>ForbiddenImport/DomainLayer:BatteryReadingEntity.kt:import androidx.room.Index</ID>
+    <ID>ForbiddenImport/DomainLayer:BatteryReadingEntity.kt:import androidx.room.PrimaryKey</ID>
+    <ID>ForbiddenImport/DomainLayer:Beacon.kt:import android.graphics.Color</ID>
+    <ID>ForbiddenImport/DomainLayer:CalibratedCameraAnglePixelMapper.kt:import android.graphics.Rect</ID>
+    <ID>ForbiddenImport/DomainLayer:CalibratedCameraAnglePixelMapper.kt:import android.graphics.RectF</ID>
+    <ID>ForbiddenImport/DomainLayer:CameraAnglePixelMapper.kt:import android.graphics.RectF</ID>
+    <ID>ForbiddenImport/DomainLayer:CameraAnglePixelMapperFactory.kt:import com.kylecorry.trail_sense.settings.infrastructure.CameraPreferences</ID>
+    <ID>ForbiddenImport/DomainLayer:CellSignalPointDisplayFactory.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:Chapters.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:CreateOfflineMapRequest.kt:import android.net.Uri</ID>
+    <ID>ForbiddenImport/DomainLayer:DailyStepResetCommand.kt:import com.kylecorry.trail_sense.tools.pedometer.infrastructure.IPedometerPreferences</ID>
+    <ID>ForbiddenImport/DomainLayer:DailyStepResetCommand.kt:import com.kylecorry.trail_sense.tools.pedometer.infrastructure.IsTodaySpecification</ID>
+    <ID>ForbiddenImport/DomainLayer:DistanceAlertCommand.kt:import com.kylecorry.trail_sense.tools.pedometer.infrastructure.IPedometerPreferences</ID>
+    <ID>ForbiddenImport/DomainLayer:FieldGuideService.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:FieldGuideService.kt:import com.kylecorry.trail_sense.tools.field_guide.infrastructure.IFieldGuideRepo</ID>
+    <ID>ForbiddenImport/DomainLayer:FieldGuideService.kt:import com.kylecorry.trail_sense.tools.field_guide.ui.FieldGuideTagNameMapper</ID>
+    <ID>ForbiddenImport/DomainLayer:GeographicARPoint.kt:import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityView</ID>
+    <ID>ForbiddenImport/DomainLayer:HistoricTemperatureService.kt:import com.kylecorry.trail_sense.tools.climate.infrastructure.temperatures.ITemperatureRepo</ID>
+    <ID>ForbiddenImport/DomainLayer:IARCalibrator.kt:import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityView</ID>
+    <ID>ForbiddenImport/DomainLayer:ICloudClassifier.kt:import android.graphics.Bitmap</ID>
+    <ID>ForbiddenImport/DomainLayer:IPathService.kt:import androidx.lifecycle.LiveData</ID>
+    <ID>ForbiddenImport/DomainLayer:LinearCameraAnglePixelMapper.kt:import android.graphics.RectF</ID>
+    <ID>ForbiddenImport/DomainLayer:NonePointDisplayFactory.kt:import android.graphics.Color</ID>
+    <ID>ForbiddenImport/DomainLayer:Note.kt:import androidx.room.ColumnInfo</ID>
+    <ID>ForbiddenImport/DomainLayer:Note.kt:import androidx.room.Entity</ID>
+    <ID>ForbiddenImport/DomainLayer:Note.kt:import androidx.room.PrimaryKey</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapCalibrationMigrator.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.persistence.MapRepo</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import android.graphics.Color</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.OfflineMapImporter</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.OfflineMapMaintenance</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.persistence.MapRepo</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.photo_maps.calibration.MapRotationCalculator</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.photo_maps.reduce.HighQualityMapReducer</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.photo_maps.reduce.LowQualityMapReducer</ID>
+    <ID>ForbiddenImport/DomainLayer:OfflineMapService.kt:import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.photo_maps.reduce.MediumQualityMapReducer</ID>
+    <ID>ForbiddenImport/DomainLayer:PhenologyService.kt:import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.IWeatherSubsystem</ID>
+    <ID>ForbiddenImport/DomainLayer:SimplePerspectiveCameraAnglePixelMapper.kt:import android.graphics.RectF</ID>
+    <ID>ForbiddenImport/DomainLayer:SlopePointDisplayFactory.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:SoftmaxCloudClassifier.kt:import android.graphics.Bitmap</ID>
+    <ID>ForbiddenImport/DomainLayer:SoftmaxCloudClassifier.kt:import android.graphics.Color</ID>
+    <ID>ForbiddenImport/DomainLayer:SphericalARPoint.kt:import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityView</ID>
+    <ID>ForbiddenImport/DomainLayer:StepTrackerService.kt:import com.kylecorry.trail_sense.tools.pedometer.infrastructure.IPedometerPreferences</ID>
+    <ID>ForbiddenImport/DomainLayer:SystemBatteryTip.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:TimePointColoringStrategy.kt:import android.util.Range</ID>
+    <ID>ForbiddenImport/DomainLayer:TimePointDisplayFactory.kt:import android.content.Context</ID>
+    <ID>ForbiddenImport/DomainLayer:TimePointDisplayFactory.kt:import android.graphics.Color</ID>
+    <ID>ForbiddenImport/DomainLayer:TimePointDisplayFactory.kt:import android.util.Range</ID>
+    <ID>ForbiddenImport/DomainLayer:WaypointEntity.kt:import androidx.room.ColumnInfo</ID>
+    <ID>ForbiddenImport/DomainLayer:WaypointEntity.kt:import androidx.room.Entity</ID>
+    <ID>ForbiddenImport/DomainLayer:WaypointEntity.kt:import androidx.room.Index</ID>
+    <ID>ForbiddenImport/DomainLayer:WaypointEntity.kt:import androidx.room.PrimaryKey</ID>
+    <ID>ForbiddenImport:MapsforgeTileRenderer.kt:import kotlinx.coroutines.runBlocking</ID>
+    <ID>ForbiddenImport:SharedGPSPipeline.kt:import kotlinx.coroutines.runBlocking</ID>
+  </CurrentIssues>
+</SmellBaseline>
